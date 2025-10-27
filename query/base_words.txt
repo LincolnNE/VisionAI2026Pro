@@ -4,32 +4,47 @@
 abstract
 abstract art
 absurd
+account management
+accounting
+accounting software
 acoustics
 activism
 advertisement
 advertising
 aerial view
 aesthetic
+aesthetics
 affirmation
+ai clone
 americana
 animal
 anime
+app
 app design
+app development
+app interface
+app screen
+app screenshot
 apparel
+application
 architecture
 art
 art installation
+art nouveau
 artificial intelligence
 artistic
 artwork
 astronomy
 athlete
 atmosphere
+audio recording
+augmented reality
 background
 beach
 beauty
 biomechanics
 black and white
+blog
 body
 body art
 body parts
@@ -37,6 +52,7 @@ bonsai
 book
 book cover
 bookstore
+botanical
 botany
 brand guidelines
 branding
@@ -44,8 +60,10 @@ bridge
 broken glass
 building
 bullet hole
+burning
 business
 business collaboration
+business services
 butterfly
 cafe
 candle
@@ -62,17 +80,24 @@ cityscape
 classic car
 close-up
 coast
+collaboration
 collage
 color field painting
+commercial
 conceptual
 conceptual art
 conceptual photography
+concrete poetry
 confession
 contemporary
 contemporary art
+cooking
+cookware
 corporate
 corporate design
 corporate identity
+corporate services
+cosmetics
 courtyard
 cozy aesthetic
 creative coding
@@ -87,22 +112,34 @@ danger
 dark
 dark aesthetic
 dark art
+dark fashion
 dark mode
+dashboard
 data visualization
 desert
 design
+design studio
+design system
 desk setup
 detail
+development
 diagram
 digital
 digital art
+digital content
 digital design
+digital display
+digital health
+digital interface
 digital library
+digital marketing
+digital product
 digital screen
 digital_art
 diner
 distortion
 document
+documentary
 documentation
 dog
 drama
@@ -117,6 +154,7 @@ education
 email
 emotion
 empowerment
+engineering
 etiquette
 exhibition
 explosion
@@ -125,6 +163,7 @@ farm animal
 fashion
 feminism
 festival
+figurative art
 figure
 film
 filtration media bag
@@ -132,6 +171,7 @@ fine art
 fintech
 fire
 fitness
+fitness tracking
 flag
 flame
 floral
@@ -141,6 +181,7 @@ fluid
 fluid dynamics
 fluted glass
 food
+food delivery
 footwear
 form
 fruit
@@ -159,7 +200,9 @@ graffiti
 graphic
 graphic design
 grayscale
+greeting
 grunge
+hairstyle
 hallway
 hand
 handbag
@@ -172,26 +215,35 @@ home decor
 home office
 home studio
 horse
+hospitality
 house
 humor
 ice
 iceberg
 icon
+icon design
 icon set
+iconography
 icons
 identity
 illustration
 infographic
+information
 inspiration
 installation art
+integration
 interface
+interface design
 interior
 interior design
 isolation
 japanese
 journalism
 jujutsu kaisen
+kitchenware
+kpop
 lamp
+landing page
 landmark
 landscape
 laptop
@@ -218,11 +270,19 @@ magazine
 magazine cover
 magazine_cover
 marathon
+meditation
 mesh bag
+messaging
+metaverse
 minimalism
 minimalist
+minimalist design
 mobile
 mobile app
+mobile app design
+mobile application
+mobile interface
+mobile phone
 mockup
 model
 modern art
@@ -243,6 +303,7 @@ movie poster
 music
 nature
 neon
+new year
 new york
 new york city
 nft
@@ -250,7 +311,9 @@ night
 nike
 nutrition
 ocean
+op art
 optics
+optimization
 organic
 outdoor
 outdoor living
@@ -270,6 +333,7 @@ physics
 physics diagram
 plant anatomy
 plastic bag
+podcast
 politics
 pool
 pop culture
@@ -278,21 +342,29 @@ portrait
 poster
 poster art
 pottery
+presentation
 print
 product
+product design
+product photography
+product presentation
 productivity
 publication
 puddle
 quote
 ration
+real estate
 record label
 recreation
+recruiting
+recruitment
 red
 reflection
 refraction
 relaxation
 religion
 research
+restaurant
 retro
 riad
 road
@@ -313,17 +385,22 @@ selective coloring
 self-care
 self-improvement
 sensual
+settings
 shapes
 sheep
 shopping
 shopping bag
 silhouette
 sketch
+skincare
 skyline
 skyscraper
+sleep tracking
 smartphone
 social media
 software
+software development
+software integration
 solar system
 solitude
 spa
@@ -332,12 +409,14 @@ speed
 sport
 sports
 staffing
+stationery
 still life
 storefront
 strategy
 street
 structure
 studio
+style
 subway
 sunset
 surrealism
@@ -346,17 +425,21 @@ swing
 symbol
 synthwave
 t-shirt
+task management
 tattoo
+tea
 technical diagram
 technical drawing
 technology
 template
+text art
 texture
 theatre
 theory
 thermal bath
 tokyo
 tomato
+tracking
 tradition
 transportation
 travel
@@ -372,21 +455,33 @@ ui/ux design
 underwater
 urban
 user interface
+userinterface
 utility pouch
+ux design
+ux/ui
+ux/ui design
 vanity
 vase
 vector
 vehicle
 vessel
+video call
 vintage
 vinyl
+visual art
+voice recording
+watch
 water
 web design
+web development
 web page
 web service
 website
 website design
 website template
+wellness
+widget
+widgets
 wildlife
 winter
 wolf
