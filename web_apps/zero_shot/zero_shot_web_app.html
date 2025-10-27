@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VisionAI Pro Zero-Shot - Custom Category Learning</title>
+    <style>
+        body {
+            font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Roboto Mono', monospace;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 15px;
+            background: #121212;
+            color: #f5f5f5;
+            min-height: 100vh;
+            font-size: 13px;
+            line-height: 1.4;
+        }
+        .container {
+            background: #1a1a1a;
+            padding: 20px;
+            border-radius: 4px;
+            border: 1px solid #333;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #333;
+        }
+        .header h1 {
+            color: #f5f5f5;
+            margin: 0;
+            font-size: 1.8em;
+            font-weight: 300;
+        }
+        .header p {
+            color: #999;
+            margin: 8px 0 0 0;
+            font-size: 0.9em;
+        }
+        .model-info {
+            background: #1e1e1e;
+            color: #f5f5f5;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            text-align: center;
+            border: 1px solid #333;
+        }
+        .model-info h3 {
+            margin: 0 0 8px 0;
+            font-size: 1.1em;
+            font-weight: 300;
+        }
+        .model-stats {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+        .stat {
+            text-align: center;
+            margin: 5px;
+        }
+        .stat-value {
+            font-size: 1.1em;
+            font-weight: 400;
+            display: block;
+            color: #f5f5f5;
+        }
+        .stat-label {
+            font-size: 0.8em;
+            opacity: 0.7;
+            color: #999;
+        }
+        .tabs {
+            display: flex;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #333;
+        }
+        .tab {
+            padding: 8px 16px;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s ease;
+            font-weight: 400;
+            font-size: 0.9em;
+            color: #999;
+        }
+        .tab.active {
+            border-bottom-color: #f5f5f5;
+            color: #f5f5f5;
+        }
+        .tab:hover {
+            color: #f5f5f5;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .upload-area {
+            border: 1px dashed #555;
+            border-radius: 4px;
+            padding: 30px;
+            text-align: center;
+            margin: 15px 0;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: #1e1e1e;
+        }
+        .upload-area:hover {
+            border-color: #777;
+            background: #222;
+        }
+        .upload-area.dragover {
+            border-color: #999;
+            background: #2a2a2a;
+        }
+        .btn {
+            background: #333;
+            color: #f5f5f5;
+            padding: 8px 16px;
+            border: 1px solid #555;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 0.9em;
+            margin: 5px 3px;
+            transition: all 0.2s ease;
+            font-family: inherit;
+        }
+        .btn:hover {
+            background: #444;
+            border-color: #777;
+        }
+        .btn:disabled {
+            background: #222;
+            color: #666;
+            cursor: not-allowed;
+            border-color: #333;
+        }
+        .btn.secondary {
+            background: #2a2a2a;
+        }
+        .btn.success {
+            background: #1a4d1a;
+            border-color: #2d5a2d;
+        }
+        .btn.danger {
+            background: #4d1a1a;
+            border-color: #5a2d2d;
+        }
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #1e1e1e;
+            padding: 6px 10px;
+            border-radius: 3px;
+            border: 1px solid #333;
+        }
+        .control-group label {
+            font-weight: 400;
+            color: #f5f5f5;
+            font-size: 0.9em;
+        }
+        .control-group input, .control-group select {
+            padding: 4px 8px;
+            border: 1px solid #555;
+            border-radius: 3px;
+            background: #222;
+            color: #f5f5f5;
+            font-family: inherit;
+            font-size: 0.9em;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            background: #1e1e1e;
+            border-radius: 4px;
+            border-left: 3px solid #555;
+        }
+        .result-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .result-header h3 {
+            margin: 0;
+            color: #f5f5f5;
+            font-size: 1.1em;
+            font-weight: 400;
+        }
+        .success-icon {
+            color: #4a9;
+            font-size: 1.2em;
+            margin-right: 8px;
+        }
+        .category-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            margin: 8px 0;
+            background: #222;
+            border-radius: 3px;
+            border: 1px solid #333;
+            transition: background 0.2s ease;
+        }
+        .category-item:hover {
+            background: #2a2a2a;
+        }
+        .category-info {
+            flex: 1;
+        }
+        .category-name {
+            font-weight: 400;
+            color: #f5f5f5;
+            font-size: 0.95em;
+        }
+        .category-confidence {
+            color: #999;
+            font-size: 0.8em;
+        }
+        .progress-container {
+            width: 150px;
+            margin-left: 15px;
+        }
+        .progress-bar {
+            width: 100%;
+            height: 16px;
+            background: #333;
+            border-radius: 2px;
+            overflow: hidden;
+            position: relative;
+        }
+        .progress-fill {
+            height: 100%;
+            background: #555;
+            transition: width 0.6s ease;
+            border-radius: 2px;
+        }
+        .progress-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #f5f5f5;
+            font-weight: 400;
+            font-size: 0.8em;
+        }
+        .loading {
+            text-align: center;
+            padding: 30px;
+            color: #999;
+        }
+        .loading-spinner {
+            border: 2px solid #333;
+            border-top: 2px solid #f5f5f5;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .error {
+            background: #2a1a1a;
+            color: #f55;
+            padding: 12px;
+            border-radius: 3px;
+            border-left: 3px solid #f55;
+        }
+        .api-key-section {
+            background: #1a1a2a;
+            padding: 15px;
+            border-radius: 3px;
+            margin-bottom: 15px;
+            border-left: 3px solid #55a;
+        }
+        .api-key-section h4 {
+            margin: 0 0 8px 0;
+            color: #aaf;
+            font-size: 1em;
+            font-weight: 400;
+        }
+        .api-key-input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #555;
+            border-radius: 3px;
+            margin-bottom: 8px;
+            font-family: monospace;
+            background: #222;
+            color: #f5f5f5;
+            font-size: 0.9em;
+        }
+        .category-management {
+            background: #1e1e1e;
+            padding: 15px;
+            border-radius: 3px;
+            margin: 15px 0;
+            border: 1px solid #333;
+        }
+        .category-form {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+        .category-form input {
+            flex: 1;
+            min-width: 150px;
+            padding: 6px 8px;
+            border: 1px solid #555;
+            border-radius: 3px;
+            background: #222;
+            color: #f5f5f5;
+            font-family: inherit;
+            font-size: 0.9em;
+        }
+        .category-list {
+            max-height: 250px;
+            overflow-y: auto;
+            border: 1px solid #555;
+            border-radius: 3px;
+            padding: 8px;
+            background: #222;
+        }
+        .category-list-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px;
+            border-bottom: 1px solid #333;
+            font-size: 0.9em;
+        }
+        .category-list-item:last-child {
+            border-bottom: none;
+        }
+        .search-section {
+            background: #1e1e1e;
+            padding: 15px;
+            border-radius: 3px;
+            margin: 15px 0;
+            border: 1px solid #333;
+        }
+        .search-form {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .search-form input {
+            flex: 1;
+            padding: 6px 8px;
+            border: 1px solid #555;
+            border-radius: 3px;
+            background: #222;
+            color: #f5f5f5;
+            font-family: inherit;
+            font-size: 0.9em;
+        }
+        .search-results {
+            max-height: 180px;
+            overflow-y: auto;
+            border: 1px solid #555;
+            border-radius: 3px;
+            padding: 8px;
+            background: #222;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧠 VisionAI Pro Zero-Shot</h1>
+            <p>Custom category learning system - based on base_words.txt</p>
+        </div>
+
+        <div class="model-info">
+            <h3>🚀 Zero-shot Learning System</h3>
+            <div class="model-stats">
+                <div class="stat">
+                    <span class="stat-value">CLIP</span>
+                    <span class="stat-label">Model</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-value">1000+</span>
+                    <span class="stat-label">Categories</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-value">Zero-shot</span>
+                    <span class="stat-label">Learning Method</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-value">Real-time</span>
+                    <span class="stat-label">Category Addition</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Training Data Info Section -->
+        <div id="trainingDataSection" class="model-info" style="margin-bottom: 20px; text-align: left;">
+            <h3 style="margin: 0 0 10px 0;">📚 Training Data Information</h3>
+            <div id="trainingDataInfo" style="color: #999; font-size: 0.9em;">
+                Loading training data...
+            </div>
+        </div>
+
+        <div class="api-key-section">
+            <h4>🔑 API Key Settings</h4>
+            <input type="text" id="apiKeyInput" class="api-key-input" 
+                   placeholder="Enter API key (e.g.: qz-U2PdzQxYLnGRzSHvBV8eWrk1BnjPe2IKZzkxgKGk)" 
+                   value="qz-U2PdzQxYLnGRzSHvBV8eWrk1BnjPe2IKZzkxgKGk">
+            <button class="btn" onclick="testConnection()">Test Connection</button>
+        </div>
+
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('classify')">Image Classification</div>
+            <div class="tab" onclick="switchTab('categories')">Category Management</div>
+            <div class="tab" onclick="switchTab('search')">Category Search</div>
+        </div>
+
+        <!-- Image Classification Tab -->
+        <div id="classify" class="tab-content active">
+            <div class="upload-area" id="uploadArea">
+                <h3 style="margin: 0 0 12px 0; color: #f5f5f5; font-size: 1em; font-weight: 400;">📁 이미지 업로드</h3>
+                <p style="margin: 0 0 12px 0; color: #999; font-size: 0.9em;">이미지를 드래그하거나 클릭하여 선택하세요</p>
+                <input type="file" id="imageInput" accept="image/*" style="display: none;">
+                <button class="btn" onclick="document.getElementById('imageInput').click()">이미지 선택</button>
+            </div>
+
+            <div class="controls">
+                <div class="control-group">
+                    <label for="topKInput">Number of Results:</label>
+                    <input type="number" id="topKInput" value="5" min="1" max="10">
+                </div>
+                <div class="control-group">
+                    <label>
+                        <input type="checkbox" id="fastModeInput" checked> 
+                        Fast Mode (Essential Categories Only)
+                    </label>
+                    <small style="display: block; color: #666; margin-top: 5px;">
+                        Fast mode uses 60+ essential categories with enhanced color/shape recognition
+                    </small>
+                </div>
+            </div>
+
+            <div style="text-align: center;">
+                <button class="btn" id="classifyBtn" onclick="classifyImage()" disabled>Start Zero-shot Classification</button>
+                <button class="btn secondary" onclick="clearResult()">Clear Results</button>
+            </div>
+
+            <div id="result" class="result" style="display: none;">
+                <div class="result-header">
+                    <span class="success-icon">✅</span>
+                    <h3>Zero-shot Classification Results</h3>
+                </div>
+                <div id="resultContent"></div>
+            </div>
+        </div>
+
+        <!-- Category Management Tab -->
+        <div id="categories" class="tab-content">
+            <div class="category-management">
+                <h3>🔧 Category Management</h3>
+                
+                <div class="category-form">
+                    <input type="text" id="newCategoryInput" placeholder="New category name">
+                    <input type="text" id="categoryDescriptionInput" placeholder="Category description (optional)">
+                    <button class="btn success" onclick="addCategory()">Add Category</button>
+                </div>
+
+                <div class="category-form">
+                    <input type="text" id="removeCategoryInput" placeholder="Category name to remove">
+                    <button class="btn danger" onclick="removeCategory()">Remove Category</button>
+                </div>
+
+                <h4>Current Category List (showing max 50)</h4>
+                <div id="categoryList" class="category-list">
+                    <div style="text-align: center; color: #666;">Loading categories...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Category Search Tab -->
+        <div id="search" class="tab-content">
+            <div class="search-section">
+                <h3>🔍 Category Search</h3>
+                
+                <div class="search-form">
+                    <input type="text" id="searchInput" placeholder="Enter search term">
+                    <button class="btn" onclick="searchCategories()">Search</button>
+                </div>
+
+                <div id="searchResults" class="search-results">
+                    <div style="text-align: center; color: #666;">Search results will be displayed here</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration
+        const API_BASE_URL = window.location.origin;
+        let selectedFile = null;
+
+        // Get API key
+        function getApiKey() {
+            return document.getElementById('apiKeyInput').value.trim();
+        }
+
+        // Load training data info
+        async function loadTrainingDataInfo() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/training-data`);
+                const data = await response.json();
+                
+                if (data.success && data.training_data) {
+                    const td = data.training_data;
+                    let html = '';
+                    
+                    if (td.x_train_count > 0) {
+                        html += `<p><strong>📁 X_train (Images):</strong> ${td.x_train_count} 개`;
+                        if (td.x_train_example) {
+                            html += `<br><span style="font-size: 0.85em; color: #666;">예시: ${td.x_train_example}</span>`;
+                        }
+                        html += `</p>`;
+                    }
+                    
+                    if (td.y_train_count > 0) {
+                        html += `<p><strong>📝 Y_train (Labels):</strong> ${td.y_train_count} 개`;
+                        if (td.y_train_example) {
+                            html += `<br><span style="font-size: 0.85em; color: #666;">예시: ${td.y_train_example}</span>`;
+                        }
+                        html += `</p>`;
+                    }
+                    
+                    if (td.x_train_count === 0 && td.y_train_count === 0) {
+                        html = '<p style="color: #666;">No training data found</p>';
+                    }
+                    
+                    document.getElementById('trainingDataInfo').innerHTML = html;
+                } else {
+                    document.getElementById('trainingDataInfo').innerHTML = '<p style="color: #666;">Training data info not available</p>';
+                }
+            } catch (error) {
+                document.getElementById('trainingDataInfo').innerHTML = '<p style="color: #666;">Failed to load training data info</p>';
+            }
+        }
+
+        // Load training data on page load
+        window.addEventListener('DOMContentLoaded', function() {
+            loadTrainingDataInfo();
+        });
+
+        // Tab switching
+        function switchTab(tabName) {
+            // Deactivate all tabs
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            // Activate selected tab
+            event.target.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+            
+            // Load category list when category tab is activated
+            if (tabName === 'categories') {
+                loadCategories();
+            }
+        }
+
+        // Connection test
+        async function testConnection() {
+            const apiKey = getApiKey();
+            if (!apiKey) {
+                alert('API 키를 입력해주세요');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/health`);
+                const data = await response.json();
+                
+                if (data.status === 'healthy') {
+                    alert('✅ Zero-shot server connection successful!\n\nModel info:\n' + 
+                          `- Type: ${data.model_info.model_type}\n` +
+                          `- Categories: ${data.model_info.categories_count}\n` +
+                          `- Model: ${data.model_info.model_name}\n` +
+                          `- File: ${data.model_info.base_words_file}`);
+                } else {
+                    alert('❌ Server connection failed');
+                }
+            } catch (error) {
+                alert('❌ Server connection failed: ' + error.message);
+            }
+        }
+
+        // File selection handling
+        document.getElementById('imageInput').addEventListener('change', function(e) {
+            selectedFile = e.target.files[0];
+            if (selectedFile) {
+                document.getElementById('classifyBtn').disabled = false;
+                showPreview(selectedFile);
+            }
+        });
+
+        // Drag and drop handling
+        const uploadArea = document.getElementById('uploadArea');
+        
+        uploadArea.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', function(e) {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', function(e) {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            selectedFile = e.dataTransfer.files[0];
+            if (selectedFile && selectedFile.type.startsWith('image/')) {
+                document.getElementById('classifyBtn').disabled = false;
+                showPreview(selectedFile);
+            }
+        });
+
+        // Image preview
+        function showPreview(file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                uploadArea.innerHTML = `
+                    <h3 style="margin: 0 0 12px 0; color: #f5f5f5; font-size: 1em; font-weight: 400;">📁 Selected Image</h3>
+                    <img src="${e.target.result}" style="max-width: 250px; max-height: 250px; border-radius: 3px; border: 1px solid #555;">
+                    <p style="margin: 8px 0; font-size: 0.9em;"><strong>Filename:</strong> ${file.name}</p>
+                    <p style="margin: 8px 0; font-size: 0.9em;"><strong>Size:</strong> ${(file.size / 1024).toFixed(1)} KB</p>
+                    <button class="btn" onclick="document.getElementById('imageInput').click()">Select Different Image</button>
+                `;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Zero-shot image classification
+        async function classifyImage() {
+            if (!selectedFile) {
+                alert('Please select an image');
+                return;
+            }
+
+            const apiKey = getApiKey();
+            if (!apiKey) {
+                alert('API 키를 입력해주세요');
+                return;
+            }
+
+            const classifyBtn = document.getElementById('classifyBtn');
+            const resultDiv = document.getElementById('result');
+            const resultContent = document.getElementById('resultContent');
+
+            // Disable button
+            classifyBtn.disabled = true;
+            classifyBtn.textContent = 'Classifying...';
+
+            // Show result area
+            resultDiv.style.display = 'block';
+            resultContent.innerHTML = `
+                <div class="loading">
+                    <div class="loading-spinner"></div>
+                    <p>Analyzing image with Zero-shot Learning...</p>
+                </div>
+            `;
+
+            try {
+                const formData = new FormData();
+                formData.append('file', selectedFile);
+                formData.append('top_k', document.getElementById('topKInput').value);
+                formData.append('api_key', apiKey);
+                formData.append('fast_mode', document.getElementById('fastModeInput').checked);
+
+                const response = await fetch(`${API_BASE_URL}/api/classify`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    displayResult(result);
+                } else {
+                    throw new Error(result.detail || 'Classification failed');
+                }
+
+            } catch (error) {
+                console.error('Error:', error);
+                resultContent.innerHTML = `
+                    <div class="error">
+                        <h4>❌ Error Occurred</h4>
+                        <p>${error.message}</p>
+                        <p>Please check if the server is running. (Port 8002)</p>
+                    </div>
+                `;
+            } finally {
+                // Enable button
+                classifyBtn.disabled = false;
+                classifyBtn.textContent = 'Start Zero-shot Classification';
+            }
+        }
+
+        // Display results
+        function displayResult(result) {
+            const resultContent = document.getElementById('resultContent');
+            
+            let html = `
+                <div style="margin-bottom: 15px; padding: 12px; background: #1a2a1a; border-radius: 3px; border-left: 3px solid #4a9;">
+                    <h4 style="margin: 0 0 8px 0; color: #4a9; font-size: 1em; font-weight: 400;">✅ Zero-shot Classification Complete</h4>
+                    <p style="margin: 4px 0; font-size: 0.9em;"><strong>Image:</strong> ${result.image_name}</p>
+                    <p style="margin: 4px 0; font-size: 0.9em;"><strong>Processing Time:</strong> ${result.processing_time} seconds</p>
+                    <p style="margin: 4px 0; font-size: 0.9em;"><strong>Model:</strong> ${result.model_info.model_name || 'CLIP (Zero-shot Learning)'}</p>
+                    <p style="margin: 4px 0; font-size: 0.9em;"><strong>Mode:</strong> ${result.fast_mode ? 'Fast Mode (Enhanced Recognition)' : 'Full Mode'}</p>
+                    <p style="margin: 4px 0; font-size: 0.9em;"><strong>Categories Used:</strong> ${result.model_info.categories_used || result.model_info.categories_count || 'N/A'}</p>
+                </div>
+                <h4 style="margin: 0 0 12px 0; color: #f5f5f5; font-size: 1em; font-weight: 400;">🏆 Zero-shot Prediction Results</h4>
+            `;
+
+            result.predictions.forEach((pred, index) => {
+                const percentage = (pred.confidence * 100).toFixed(1);
+                const isTopResult = index === 0;
+                
+                html += `
+                    <div class="category-item" style="${isTopResult ? 'border: 1px solid #777; background: #2a2a2a;' : ''}">
+                        <div class="category-info">
+                            <div class="category-name">${index + 1}. ${pred.category}</div>
+                            <div class="category-confidence">Confidence: ${pred.confidence.toFixed(4)}</div>
+                        </div>
+                        <div class="progress-container">
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: ${percentage}%"></div>
+                                <div class="progress-text">${percentage}%</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            resultContent.innerHTML = html;
+        }
+
+        // Clear results
+        function clearResult() {
+            document.getElementById('result').style.display = 'none';
+            document.getElementById('imageInput').value = '';
+            selectedFile = null;
+            document.getElementById('classifyBtn').disabled = true;
+            uploadArea.innerHTML = `
+                <h3 style="margin: 0 0 12px 0; color: #f5f5f5; font-size: 1em; font-weight: 400;">📁 이미지 업로드</h3>
+                <p style="margin: 0 0 12px 0; color: #999; font-size: 0.9em;">이미지를 드래그하거나 클릭하여 선택하세요</p>
+                <input type="file" id="imageInput" accept="image/*" style="display: none;">
+                <button class="btn" onclick="document.getElementById('imageInput').click()">이미지 선택</button>
+            `;
+        }
+
+        // Add category
+        async function addCategory() {
+            const category = document.getElementById('newCategoryInput').value.trim();
+            const description = document.getElementById('categoryDescriptionInput').value.trim();
+            
+            if (!category) {
+                alert('Please enter category name');
+                return;
+            }
+
+            const apiKey = getApiKey();
+            if (!apiKey) {
+                alert('API 키를 입력해주세요');
+                return;
+            }
+
+            try {
+                const formData = new FormData();
+                formData.append('category', category);
+                formData.append('description', description);
+                formData.append('api_key', apiKey);
+
+                const response = await fetch(`${API_BASE_URL}/api/categories/add`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    alert(`✅ Category added successfully!\n\n${result.message}`);
+                    document.getElementById('newCategoryInput').value = '';
+                    document.getElementById('categoryDescriptionInput').value = '';
+                    loadCategories();
+                } else {
+                    const error = await response.json();
+                    alert(`❌ Failed to add category: ${error.detail}`);
+                }
+            } catch (error) {
+                alert('❌ Error occurred: ' + error.message);
+            }
+        }
+
+        // Remove category
+        async function removeCategory() {
+            const category = document.getElementById('removeCategoryInput').value.trim();
+            
+            if (!category) {
+                alert('Please enter category name to remove');
+                return;
+            }
+
+            const apiKey = getApiKey();
+            if (!apiKey) {
+                alert('API 키를 입력해주세요');
+                return;
+            }
+
+            if (!confirm(`정말로 카테고리 '${category}'를 제거하시겠습니까?`)) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/categories/remove?category=${encodeURIComponent(category)}&api_key=${apiKey}`, {
+                    method: 'DELETE'
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    alert(`✅ Category removed successfully!\n\n${result.message}`);
+                    document.getElementById('removeCategoryInput').value = '';
+                    loadCategories();
+                } else {
+                    const error = await response.json();
+                    alert(`❌ Failed to remove category: ${error.detail}`);
+                }
+            } catch (error) {
+                alert('❌ Error occurred: ' + error.message);
+            }
+        }
+
+        // Load category list
+        async function loadCategories() {
+            const apiKey = getApiKey();
+            const categoryList = document.getElementById('categoryList');
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/categories?limit=50&api_key=${apiKey}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    let html = '';
+                    data.categories.forEach((category, index) => {
+                        html += `
+                            <div class="category-list-item">
+                                <span>${index + 1}. ${category}</span>
+                            </div>
+                        `;
+                    });
+                    categoryList.innerHTML = html;
+                } else {
+                    categoryList.innerHTML = '<div style="text-align: center; color: #dc3545;">카테고리 로드 실패</div>';
+                }
+            } catch (error) {
+                categoryList.innerHTML = '<div style="text-align: center; color: #dc3545;">카테고리 로드 중 오류 발생</div>';
+            }
+        }
+
+        // Search categories
+        async function searchCategories() {
+            const query = document.getElementById('searchInput').value.trim();
+            
+            if (!query) {
+                alert('Please enter search term');
+                return;
+            }
+
+            const apiKey = getApiKey();
+            const searchResults = document.getElementById('searchResults');
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/categories/search?query=${encodeURIComponent(query)}&limit=20&api_key=${apiKey}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    let html = `<h4>검색 결과: "${query}" (${data.count}개)</h4>`;
+                    data.results.forEach((category, index) => {
+                        html += `
+                            <div class="category-list-item">
+                                <span>${index + 1}. ${category}</span>
+                            </div>
+                        `;
+                    });
+                    searchResults.innerHTML = html;
+                } else {
+                    searchResults.innerHTML = '<div style="text-align: center; color: #dc3545;">검색 실패</div>';
+                }
+            } catch (error) {
+                searchResults.innerHTML = '<div style="text-align: center; color: #dc3545;">검색 중 오류 발생</div>';
+            }
+        }
+
+        // 페이지 로드 시 연결 테스트
+        window.addEventListener('load', function() {
+            setTimeout(testConnection, 1000);
+        });
+    </script>
+</body>
+</html>

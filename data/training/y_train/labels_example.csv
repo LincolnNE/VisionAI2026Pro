@@ -1,0 +1,13 @@
+# 예시 라벨 파일
+# 이 파일을 참고하여 실제 데이터에 맞게 수정하세요
+
+image_path,label
+cat/cat001.jpg,cat
+cat/cat002.jpg,cat
+cat/cat003.jpg,cat
+dog/dog001.jpg,dog
+dog/dog002.jpg,dog
+dog/dog003.jpg,dog
+bird/bird001.jpg,bird
+bird/bird002.jpg,bird
+bird/bird003.jpg,bird
