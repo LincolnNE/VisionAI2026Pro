@@ -421,10 +421,12 @@
 
         <div class="api-key-section">
             <h4>🔑 API Key Settings</h4>
-            <input type="text" id="apiKeyInput" class="api-key-input" 
-                   placeholder="Enter API key (e.g.: qz-U2PdzQxYLnGRzSHvBV8eWrk1BnjPe2IKZzkxgKGk)" 
-                   value="qz-U2PdzQxYLnGRzSHvBV8eWrk1BnjPe2IKZzkxgKGk">
+            <input type="password" id="apiKeyInput" class="api-key-input" 
+                   placeholder="Enter your API key">
             <button class="btn" onclick="testConnection()">Test Connection</button>
+            <small style="display: block; color: #666; margin-top: 8px;">
+                API key is stored securely in your browser session only.
+            </small>
         </div>
 
         <div class="tabs">

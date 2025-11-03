@@ -4,7 +4,9 @@
 
 **[🇺🇸 English](#visionai-pro-image-classification-system)** | **[🇰🇷 Korean](#visionai-pro-이미지-분류-시스템)** | **[🇨🇳 Chinese](#visionai-pro-图像分类系统)** | **[🇪🇸 Spanish](#-visionai-pro---sistema-de-clasificación-de-imágenes)** | **[🇫🇷 French](#-visionai-pro---système-de-classification-dimages)** | **[🇩🇪 German](#-visionai-pro---bildklassifizierungssystem)** | **[🇵🇹 Portuguese](#-visionai-pro---sistema-de-classificação-de-imagens)** | **[🇸🇦 Arabic](#-visionai-pro---نظام-تصنيف-الصور)** | **[🇮🇳 Hindi](#-visionai-pro---छवि-वर्गीकरण-प्रणाली)** | **[🇯🇵 Japanese](#-visionai-pro---画像分類システム)** | **[🇷🇺 Russian](#-visionai-pro---система-классификации-изображений)** | **[🇮🇩 Indonesian](#-visionai-pro---sistem-klasifikasi-gambar)** | **[🇻🇳 Vietnamese](#-visionai-pro---hệ-thống-phân-loại-hình-ảnh)** | **[🇹🇷 Turkish](#-visionai-pro---görüntü-sınıflandırma-sistemi)** | **[🇮🇹 Italian](#-visionai-pro---sistema-di-classificazione-delle-immagini)** | **[🇲🇽 Latin (Mexico)](#-visionai-pro---sistema-de-clasificación-de-imágenes-méxico)**
 
-🧠 **High-Performance Image Classification System** - Multi-classification engine utilizing Zero-shot Learning and pre-trained models
+🧠 **High-Performance Image & Video Classification System** - Multi-classification engine utilizing Zero-shot Learning and pre-trained models
+
+✨ **New in v3.2**: Video support for GIF, MP4, MOV, AVI, WEBM formats!
 
 ## 📁 Project Structure
 
@@ -117,10 +119,12 @@ export ENVIRONMENT="production"
 
 ### Zero-shot Classification API (Port 8002)
 - `POST /api/classify` - Image classification
+- `POST /api/classify-video` - **Video classification (GIF, MP4, MOV, AVI, WEBM)** 🎬
 - `GET /api/categories` - Category list
 - `POST /api/categories/add` - Add category
 - `DELETE /api/categories/remove` - Remove category
 - `GET /api/categories/search` - Search categories
+- `POST /api/feedback` - Submit classification feedback
 - `GET /health` - Server status check
 
 ### Advanced Classification API (Port 8001)

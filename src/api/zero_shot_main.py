@@ -7,6 +7,7 @@ import io
 import time
 import logging
 import os
+import tempfile
 from typing import List, Dict, Optional
 import sys
 import traceback
@@ -337,6 +338,102 @@ async def classify_image(
         logger.error(traceback.format_exc())
         raise HTTPException(status_code=500, detail=f"Classification failed: {str(e)}")
 
+@app.post("/api/classify-video")
+async def classify_video(
+    file: UploadFile = File(...),
+    top_k: int = Form(5),
+    max_frames: int = Form(10),
+    aggregation: str = Form("average"),
+    api_key: str = Form(...),
+    request: Request = None
+):
+    """Zero-shot 비디오 분류 (GIF, MP4, MOV 등)"""
+    client_ip = request.client.host if request else "unknown"
+    
+    # API 키 검증
+    if not verify_api_key(api_key):
+        api_key_manager.log_api_usage(api_key, client_ip, "/classify-video", 401)
+        raise HTTPException(status_code=401, detail="Invalid API key")
+    
+    # IP 화이트리스트 검증
+    if not api_key_manager.validate_ip_access(api_key, client_ip):
+        api_key_manager.log_api_usage(api_key, client_ip, "/classify-video", 403)
+        raise HTTPException(status_code=403, detail="IP address not allowed")
+    
+    # 파일 타입 검증
+    supported_video_types = ["video/", "image/gif"]
+    if not any(file.content_type.startswith(t) for t in supported_video_types):
+        raise HTTPException(
+            status_code=400, 
+            detail=f"Invalid file type. Supported formats: GIF, MP4, MOV, AVI, WEBM. Got: {file.content_type}"
+        )
+    
+    # 임시 파일 저장
+    temp_video = None
+    
+    try:
+        # 비디오 데이터 저장
+        video_data = await file.read()
+        
+        # 확장자 가져오기
+        file_ext = os.path.splitext(file.filename)[1] or ".mp4"
+        
+        # 업로드 디렉토리 확인
+        upload_dir = "data/uploads"
+        os.makedirs(upload_dir, exist_ok=True)
+        
+        # 임시 파일 생성
+        temp_video = tempfile.NamedTemporaryFile(
+            suffix=file_ext, 
+            delete=False,
+            dir=upload_dir
+        )
+        temp_video.write(video_data)
+        temp_video.flush()
+        temp_video.close()
+        
+        # 처리 시간 측정
+        start_time = time.time()
+        
+        # Zero-shot 비디오 분류 실행
+        classifier = get_classifier()
+        predictions = classifier.predict_video(
+            temp_video.name, 
+            top_k=top_k,
+            max_frames=max_frames,
+            aggregation=aggregation
+        )
+        
+        processing_time = time.time() - start_time
+        
+        # 성공 로깅
+        api_key_manager.log_api_usage(api_key, client_ip, "/classify-video", 200)
+        
+        # 결과 반환
+        return {
+            "success": True,
+            "video_name": file.filename,
+            "content_type": file.content_type,
+            "processing_time": round(processing_time, 3),
+            "max_frames": max_frames,
+            "aggregation": aggregation,
+            "predictions": predictions,
+            "model_info": classifier.get_model_info()
+        }
+        
+    except Exception as e:
+        logger.error(f"비디오 분류 실패: {e}")
+        logger.error(traceback.format_exc())
+        raise HTTPException(status_code=500, detail=f"Video classification failed: {str(e)}")
+    
+    finally:
+        # 임시 파일 삭제
+        if temp_video and os.path.exists(temp_video.name):
+            try:
+                os.unlink(temp_video.name)
+            except:
+                pass
+
 @app.post("/api/categories/add")
 async def add_category(
     category: str = Form(...),
@@ -552,23 +649,32 @@ async def generate_api_key(
 ):
     """API 키 생성 (외부 사용자용)"""
     try:
+        # user_id 생성 (email이 있으면 email 사용, 없으면 타임스탬프)
+        user_id = email if email else f"user_{int(time.time())}"
+        name = description or client_name
+        
         # API 키 생성
         api_key = api_key_manager.generate_api_key(
-            client_name=client_name,
-            email=email,
-            description=description or f"외부 사용자: {client_name}"
+            user_id=user_id,
+            name=name,
+            permissions=["read", "classify"],
+            expiry_days=365
         )
+        
+        if not api_key:
+            raise HTTPException(status_code=500, detail="API 키 생성 실패")
         
         return {
             "success": True,
             "api_key": api_key,
             "client_name": client_name,
+            "user_id": user_id,
             "message": "API 키가 성공적으로 생성되었습니다.",
             "usage_info": {
                 "rate_limit": "1000 requests/hour",
                 "max_image_size": "10MB",
-                "supported_formats": ["JPEG", "PNG", "GIF", "BMP", "TIFF"],
-                "base_url": "http://your-server:8002"
+                "supported_formats": ["JPEG", "PNG", "GIF", "BMP", "TIFF", "MP4", "MOV", "AVI", "WEBM"],
+                "base_url": "http://your-server:9002"
             }
         }
         
@@ -685,6 +791,51 @@ async def revoke_api_key(api_key: str = Form(...), user_id: str = Form(...)):
         raise
     except Exception as e:
         logger.error(f"API 키 취소 실패: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.post("/api/feedback")
+async def submit_feedback(
+    api_key: str = Form(...),
+    image_hash: str = Form(...),
+    predicted_category: str = Form(...),
+    correct_category: str = Form(...),
+    comment: str = Form("")
+):
+    """사용자 피드백 제출 (오분류 데이터 수집)"""
+    try:
+        # API 키 검증
+        if not verify_api_key(api_key):
+            raise HTTPException(status_code=401, detail="Invalid API key")
+        
+        # 피드백 데이터 저장
+        feedback_path = os.path.join("data", "feedback.jsonl")
+        os.makedirs(os.path.dirname(feedback_path), exist_ok=True)
+        
+        feedback_entry = {
+            "timestamp": time.time(),
+            "image_hash": image_hash,
+            "predicted_category": predicted_category,
+            "correct_category": correct_category,
+            "comment": comment,
+            "api_key_prefix": api_key[:8]
+        }
+        
+        with open(feedback_path, 'a', encoding='utf-8') as f:
+            import json
+            f.write(json.dumps(feedback_entry, ensure_ascii=False) + '\n')
+        
+        logger.info(f"피드백 제출: {predicted_category} -> {correct_category}")
+        
+        return {
+            "success": True,
+            "message": "피드백이 성공적으로 제출되었습니다. 모델 개선에 기여해주셔서 감사합니다.",
+            "feedback_id": image_hash
+        }
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"피드백 제출 실패: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
 if __name__ == "__main__":
