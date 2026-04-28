@@ -83,6 +83,22 @@ def run_firebase_server():
         log_level=current_config.LOG_LEVEL.lower()
     )
 
+def run_visionallity_server():
+    """Run visionallity gateway (visionai2026pro) with API key management."""
+    import uvicorn
+
+    port = int(os.getenv("VISIONALLITY_PORT", "8090"))
+    print("🚀 Starting Visionallity gateway (visionai2026pro)...")
+    print(f"📡 http://{current_config.HOST}:{port}{os.getenv('VISIONALLITY_MOUNT_PATH', '/visionallity')}/health")
+    print("📚 OpenAPI: /visionallity/docs (if default mount)")
+
+    uvicorn.run(
+        "src.visionallity.standalone:app",
+        host=current_config.HOST,
+        port=port,
+        log_level=current_config.LOG_LEVEL.lower(),
+    )
+
 def run_main_server():
     """Run main classification server"""
     import uvicorn
@@ -103,8 +119,8 @@ def main():
     parser = argparse.ArgumentParser(description="VisionAI Pro Image Classification System")
     parser.add_argument(
         "server",
-        choices=["zero-shot", "advanced", "firebase", "main"],
-        help="Which server to run"
+        choices=["zero-shot", "advanced", "firebase", "main", "visionallity"],
+        help="Which server to run (visionallity: API management gateway for visionai2026pro)"
     )
     
     args = parser.parse_args()
@@ -120,6 +136,8 @@ def main():
         run_firebase_server()
     elif args.server == "main":
         run_main_server()
+    elif args.server == "visionallity":
+        run_visionallity_server()
 
 if __name__ == "__main__":
     main()

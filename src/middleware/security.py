@@ -18,19 +18,36 @@ from config.config import Config
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-# Redis connection for rate limiting (fallback to in-memory if Redis not available)
-try:
-    redis_client = redis.Redis(host='localhost', port=6379, db=0, decode_responses=True)
-    redis_client.ping()
-    logger.info("Redis connected successfully for rate limiting")
-except:
-    redis_client = None
-    logger.warning("Redis not available, using in-memory rate limiting")
+# Redis for rate limiting: REDIS_URL or localhost (optional; falls back to in-memory)
+import os as _os
+_redis_url = _os.getenv("REDIS_URL", "").strip()
+redis_client = None
+if _redis_url:
+    try:
+        redis_client = redis.from_url(_redis_url, decode_responses=True)
+        redis_client.ping()
+        logger.info("Redis connected: %s", _redis_url.split("@")[-1])  # hide creds
+    except Exception:  # noqa: BLE001
+        redis_client = None
+        logger.warning("REDIS_URL set but connection failed; using in-memory")
+else:
+    try:
+        redis_client = redis.Redis(host="localhost", port=6379, db=0, decode_responses=True)
+        redis_client.ping()
+        logger.info("Redis connected (localhost) for rate limiting")
+    except Exception:  # noqa: BLE001
+        redis_client = None
+        logger.warning("Redis not available, using in-memory rate limiting")
 
+_storage = (
+    _redis_url
+    if (redis_client and _redis_url)
+    else ("redis://localhost:6379" if redis_client else "memory://")
+)
 # Rate limiter
 limiter = Limiter(
     key_func=get_remote_address,
-    storage_uri="redis://localhost:6379" if redis_client else "memory://",
+    storage_uri=_storage,
     default_limits=[f"{Config.RATE_LIMIT_PER_MINUTE}/minute"]
 )
 
