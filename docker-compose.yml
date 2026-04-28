@@ -1,18 +1,34 @@
-# Docker Compose를 사용한 간단한 실행
-version: '3.8'
+# Local deployment: Visionallity gateway (visionai2026pro) with persistent SQLite
+version: "3.8"
 
 services:
-  visionai-pro:
+  visionallity:
     build: .
+    image: visionallity:visionai2026pro
     ports:
-      - "8000:8000"  # 기본 서버
-      - "8001:8001"  # 고성능 서버
-      - "8002:8002"  # Zero-shot 서버
+      - "${VISIONALLITY_PORT:-8090}:8090"
     environment:
-      - DEVICE=cpu
-      - HOST=0.0.0.0
-      - PORT=8002
+      - API_SECRET_KEY=${API_SECRET_KEY:-change-me-in-production}
+      - VISIONALLITY_KEY_PEPPER=${VISIONALLITY_KEY_PEPPER:-}
+      - VISIONALLITY_STORAGE=sqlite
+      - VISIONALLITY_SQLITE_PATH=/data/visionallity.db
+      - VISIONALLITY_LOG_DIR=/data/logs/visionallity
+      - VISIONALLITY_BACKUP_DIR=/data/backups/visionallity
+      - VISIONALLITY_RATE_LIMIT_PER_MINUTE=${VISIONALLITY_RATE_LIMIT_PER_MINUTE:-120}
+      - VISIONALLITY_BOOTSTRAP_TOKEN=${VISIONALLITY_BOOTSTRAP_TOKEN:-}
+      - VISIONALLITY_MOUNT_PATH=${VISIONALLITY_MOUNT_PATH:-/visionallity}
+      - BASE_WORDS_PATH=${BASE_WORDS_PATH:-/app/query/base_words.txt}
     volumes:
-      - ./uploads:/app/uploads
-      - ./logs:/app/logs
+      - visionallity_data:/data
     restart: unless-stopped
+
+  # Optional: Redis for shared rate limiting in other app components (optional)
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    profiles:
+      - redis
+
+volumes:
+  visionallity_data:

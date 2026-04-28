@@ -23,3 +23,12 @@ LOG_LEVEL=INFO
 
 # Environment
 ENVIRONMENT=development  # development, production, testing
+
+# Visionallity (visionai2026pro) API management gateway
+# VISIONALLITY_STORAGE=sqlite
+# VISIONALLITY_SQLITE_PATH=./data/visionallity.db
+# VISIONALLITY_KEY_PEPPER=use-same-as-API_SECRET_KEY
+# VISIONALLITY_RATE_LIMIT_PER_MINUTE=120
+# VISIONALLITY_MOUNT_PATH=/visionallity
+# VISIONALLITY_BOOTSTRAP_TOKEN=one-time-long-random-string
+# REDIS_URL=redis://redis:6379/0
